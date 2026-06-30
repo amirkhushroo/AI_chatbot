@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import ChatWindow from "./components/ChatWindow";
+import API_URL from "./config";
 
 function App() {
   const [chatId, setChatId] = useState(null);
@@ -8,7 +9,7 @@ function App() {
 
   const createNewChat = async () => {
     try {
-      const response = await fetch("http://localhost:5000/conversation", {
+      const response = await fetch(`${API_URL}/conversation`, {
         method: "POST",
       });
 
@@ -25,7 +26,7 @@ function App() {
 
   const getConversations = async () => {
     try {
-      const response = await fetch("http://localhost:5000/conversation");
+      const response = await fetch(`${API_URL}/conversation`);
       const data = await response.json();
 
       if (data.success) {
@@ -48,7 +49,6 @@ function App() {
 
   return (
     <div className="min-h-screen flex bg-gradient-to-br from-slate-100 via-blue-50 to-cyan-100">
-
       {/* Background Effect */}
       <div className="fixed top-0 left-0 w-full h-full -z-10">
         <div className="absolute top-20 left-20 w-96 h-96 bg-cyan-300/20 blur-3xl rounded-full"></div>
@@ -63,22 +63,17 @@ function App() {
       />
 
       <div className="flex-1 flex flex-col p-8">
-
-        {/* Header */}
         <div className="mb-6 rounded-3xl bg-white shadow-lg border border-blue-100 p-6">
-
           <h1 className="text-4xl font-bold text-slate-800">
-             AI  Assistant
+            AI Assistant
           </h1>
 
           <p className="text-gray-500 mt-2">
-            Intelligent  Chatbot powered by Gemini AI
+            Intelligent Chatbot powered by Gemini AI
           </p>
-
         </div>
 
         <ChatWindow chatId={chatId} />
-
       </div>
     </div>
   );

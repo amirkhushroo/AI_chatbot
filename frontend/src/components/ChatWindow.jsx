@@ -1,5 +1,6 @@
 import Message from "./Message";
 import { useState, useEffect } from "react";
+import API_URL from "../config";
 
 function ChatWindow({ chatId }) {
   const [messages, setMessages] = useState([]);
@@ -15,7 +16,7 @@ function ChatWindow({ chatId }) {
         console.log("Loading conversation:", chatId);
 
         const res = await fetch(
-          `http://localhost:5000/conversation/${chatId}`
+          `${API_URL}/conversation/${chatId}`
         );
 
         const data = await res.json();
@@ -58,6 +59,7 @@ function ChatWindow({ chatId }) {
       sender: "user",
     };
 
+    // Show user message instantly
     setMessages((prev) => [...prev, userMessage]);
 
     const currentInput = input;
@@ -66,13 +68,13 @@ function ChatWindow({ chatId }) {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/home", {
+      const response = await fetch(`${API_URL}/home`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          chatId: chatId,
+          chatId,
           message: currentInput,
         }),
       });
@@ -92,7 +94,13 @@ function ChatWindow({ chatId }) {
           },
         ]);
       } else {
-        alert(data.error);
+        setMessages((prev) => [
+          ...prev,
+          {
+            text: data.error || "Something went wrong",
+            sender: "AI",
+          },
+        ]);
       }
     } catch (err) {
       console.error(err);
@@ -111,7 +119,7 @@ function ChatWindow({ chatId }) {
 
   return (
     <div className="flex-1 flex flex-col px-8 py-8">
-      <div className="mb-6 rounded-[40px] bg-white p-6">
+      <div className="mb-6 rounded-[40px] bg-white p-6 shadow-lg">
         <h2 className="text-3xl font-bold">Start your conversation</h2>
 
         <p className="text-sm text-gray-500 mt-2">
@@ -119,7 +127,7 @@ function ChatWindow({ chatId }) {
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-white rounded-3xl p-6">
+      <div className="flex-1 overflow-y-auto bg-white rounded-3xl p-6 shadow-lg">
         {messages.map((msg, index) => (
           <Message
             key={index}
@@ -129,7 +137,7 @@ function ChatWindow({ chatId }) {
         ))}
 
         {loading && (
-          <p className="text-gray-500">AI is typing...</p>
+          <p className="text-gray-500 italic">AI is typing...</p>
         )}
       </div>
 
@@ -142,15 +150,16 @@ function ChatWindow({ chatId }) {
           onKeyDown={(e) => {
             if (e.key === "Enter") sendMessage();
           }}
-          className="flex-1 border rounded-xl p-4"
+          disabled={loading}
+          className="flex-1 border rounded-xl p-4 outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         <button
           onClick={sendMessage}
           disabled={loading}
-          className="bg-violet-600 text-white px-8 rounded-xl"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-8 rounded-xl disabled:opacity-50"
         >
-          Send
+          {loading ? "Sending..." : "Send"}
         </button>
       </div>
     </div>
